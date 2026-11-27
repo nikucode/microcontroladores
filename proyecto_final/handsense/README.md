@@ -1,6 +1,6 @@
 # HandSense
 
-Proyecto de **Alex Díaz y María José Córdoba** para Microcontroladores (UNAB). HandSense es un prototipo experimental vestible que combina flexión y contacto para estudiar una pinza pulgar–índice, explicar su clasificación y comunicar eventos a una aplicación Android. No es un dispositivo clínico ni mide fuerza o ángulo sin calibración.
+Proyecto de **Alex Díaz Canales y María José Córdova** para Microcontroladores (UNAB). HandSense es un prototipo experimental vestible para mano izquierda que combina flexión y contacto para estudiar una pinza pulgar–índice, explicar su clasificación y comunicar eventos a una aplicación Android. No es un dispositivo clínico ni mide fuerza o ángulo sin calibración.
 
 ## Ruta de lectura
 
@@ -16,17 +16,34 @@ Proyecto de **Alex Díaz y María José Córdoba** para Microcontroladores (UNAB
 
 - `firmware/adquisicion/`: simulación histórica ESP32 DevKit con GPIO34/35.
 - `firmware/logica_gesto/`: filtro, histéresis, detector estricto y pruebas C++.
-- `firmware/ble_diagnostico/`: transporte GATT mínimo `PING`/`ACK`, preparado pero no probado en placa.
-- `mobile/`: aplicación Flutter Android con demostración separada de BLE, cuatro secciones y pruebas.
+- `firmware/ble_diagnostico/`: transporte GATT mínimo probado físicamente para anuncio, conexión, `PING`, rechazo de comandos inválidos y reconexión.
+- `HandSense_cierre_R3/firmware/xiao_candidato/`: candidato integrado para XIAO ESP32-C3; compila y posee pruebas automatizadas, pero su adquisición física integrada todavía requiere validación.
+- `mobile/`: aplicación Flutter Android con bienvenida, guía de mano izquierda, práctica, historial, dashboard y procedencia real/demostración separada.
 - `app/`: demostración web histórica con datos simulados; no es la app móvil vigente.
 - `validacion/`: BOM provisional, protocolo y plantilla vacía de ensayos físicos.
 - `investigacion/` e `informe/`: antecedentes fechados; pueden contener decisiones reemplazadas.
 
-## Estado comprobado al 21/11/2026
+## Estado comprobado al 27/11/2026
 
-- **Verificado en software:** 9 pruebas C++; 5 pruebas JavaScript; Flutter `analyze` limpio, 7 pruebas aprobadas y APK debug compilado por Alex.
-- **Simulado:** adquisición y dos escenarios de gesto en Wokwi con ESP32 DevKit.
-- **Implementado sin validar físicamente:** BLE Flutter, firmware BLE diagnóstico y netlist preliminar XIAO.
-- **Pendiente:** inventario físico exacto, firmware integrado XIAO, telemetría continua, sensores/ADC calibrados, motor/driver, BLE real, montaje vestible y ensayos.
+- **Flutter:** `flutter analyze` sin observaciones, **26/26 pruebas aprobadas** y APK debug compilada correctamente.
+- **APK final de feria:** `mobile/build/app/outputs/flutter-apk/app-debug.apk`, SHA-256 `2f96366f7562622702cf820c46c14745e137e447b53ff3ae1905cb36f11e2259`.
+- **Android:** APK instalada y ejecutada en un teléfono real. Se obtuvieron once capturas auténticas de bienvenida, inicio, dashboard, guía, preparación, demostración, resultados, historial y equipo.
+- **Dashboard:** indicadores y gráficos permanecen visibles sin registros; separa actividad real y demostración, excluye lecturas no evaluables del porcentaje y ofrece un ejemplo simulado no persistente cuando corresponde.
+- **BLE diagnóstico:** anuncio, conexión, `PING`, rechazo de comandos inválidos y reconexión comprobados físicamente con XIAO ESP32-C3. El diagnóstico no implementa `RESET` ni produce señales de sensores evaluables.
+- **Firmware candidato:** compila para XIAO ESP32-C3 y mantiene el protocolo HS1, detector, calibración y seguridad sin cambios durante el cierre de Flutter.
+- **Simulación:** existen simulaciones históricas y una variante automatizada del detector candidato. Deben distinguirse de mediciones físicas.
+- **Pendiente físico:** validar adquisición integrada con flexivo y FSR sobre el guante izquierdo, calibrar rangos reales y comprobar una pinza completa con el firmware candidato.
 
-La feria está documentada para el **27/11/2026**. Los planes titulados “25 NOV” y el póster A1 se conservan solo como historia; el formato vigente es tríptico horizontal de **77 × 55 cm**.
+La feria corresponde al **27/11/2026**. Los documentos y planes anteriores se conservan como registro histórico; no sustituyen el estado comprobado descrito aquí.
+
+## Verificación rápida de la aplicación
+
+```bash
+cd mobile
+flutter analyze
+flutter test
+flutter build apk --debug
+sha256sum build/app/outputs/flutter-apk/app-debug.apk
+```
+
+La actualización final del dashboard está registrada en el commit `b429ead` de `main`.
